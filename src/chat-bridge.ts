@@ -1,4 +1,4 @@
-import type { Client, Message } from "discord.js";
+import { type Client, escapeMarkdown, type Message } from "discord.js";
 import { config } from "./config.ts";
 import { fetchChat, sendBroadcast } from "./conduit/client.ts";
 
@@ -32,7 +32,8 @@ export function startChatBridge(client: Client) {
 			}
 
 			for (const message of messages) {
-				await channel.send(`${message.sender}: ${message.content}`);
+				// Only the name is escaped: players may format their own messages.
+				await channel.send(`${escapeMarkdown(message.sender)}: ${message.content}`);
 			}
 
 			if (messages.length > 0) {

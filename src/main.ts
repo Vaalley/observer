@@ -15,6 +15,8 @@ const client = new Client({
 		GatewayIntentBits.MessageContent,
 	],
 	partials: [Partials.Channel, Partials.Message],
+	// Game chat is relayed verbatim, so nothing the bot sends may ping anyone by default.
+	allowedMentions: { parse: [] },
 });
 
 client.once(Events.ClientReady, (ready) => {

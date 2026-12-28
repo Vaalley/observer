@@ -165,7 +165,7 @@ export function buildPostcardEmbed(
 			...(region?.embassy
 				? [{
 					name: "🏛️ Embassy",
-					value: region.owner ?? "unknown",
+					value: escapeMarkdown(region.owner ?? "unknown"),
 					inline: true,
 				}]
 				: []),
