@@ -67,7 +67,11 @@ export function buildPassportEmbed(
 	now = Date.now(),
 ): EmbedBuilder {
 	const regions = passport.regions;
-	const firstJoin = new Date(passport.firstJoin).toISOString().slice(0, 10);
+	const firstJoin = new Date(passport.firstJoin).toLocaleDateString("en-US", {
+		month: passport.firstJoinYearOnly ? undefined : "short",
+		year: "numeric",
+		timeZone: "UTC",
+	});
 	return new EmbedBuilder()
 		.setTitle(`🛂 Passport — ${escapeMarkdown(passport.name)}`)
 		.setColor(passportColor(passport.dimensions))

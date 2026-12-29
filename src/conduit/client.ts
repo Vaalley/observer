@@ -44,6 +44,8 @@ export interface PassportDistance {
 export interface PassportResponse {
 	name: string;
 	firstJoin: number;
+	/** The month of [firstJoin] is unknown. */
+	firstJoinYearOnly?: boolean;
 	biomes: string[];
 	biomeCount: number;
 	biomeTotal: number;

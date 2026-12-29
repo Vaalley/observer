@@ -217,3 +217,11 @@ Deno.test("buildLeaderboardEmbed uses medals, numbering, and empty state", () =>
 	assertEqual(mined.description, "🥇 Dug — 123,456");
 	assertEqual(mined.title, "🏆 Top travelers — by blocks mined");
 });
+
+Deno.test("buildPassportEmbed shows the join date as month and year, or just the year", () => {
+	const footer = (firstJoinYearOnly: boolean) =>
+		buildPassportEmbed({ ...fixture, firstJoin: Date.UTC(2018, 7, 1), firstJoinYearOnly })
+			.toJSON().footer?.text ?? "";
+	if (!footer(false).startsWith("Traveler since Aug 2018 ·")) throw new Error(footer(false));
+	if (!footer(true).startsWith("Traveler since 2018 ·")) throw new Error(footer(true));
+});
