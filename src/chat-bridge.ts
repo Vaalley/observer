@@ -1,4 +1,5 @@
 import { type Client, escapeMarkdown, type Message } from "discord.js";
+import { describeAttachment } from "./chat-format.ts";
 import { config } from "./config.ts";
 import { fetchChat, sendBroadcast } from "./conduit/client.ts";
 
@@ -59,11 +60,18 @@ export async function handleChatBridgeMessage(message: Message): Promise<boolean
 	if (message.author.id === message.client.user?.id) return false;
 
 	const content = sanitize(message.cleanContent).trim();
-	if (content.length === 0) return false;
+	const attachments = [...message.attachments.values()].map(describeAttachment);
+	if (content.length === 0 && attachments.length === 0) return false;
 
 	const sender = sanitize(message.member?.displayName ?? message.author.displayName);
 	try {
-		await sendBroadcast(sender, content);
+		await sendBroadcast({
+			sender,
+			content,
+			donator: message.member?.roles.cache.has(config.donatorRoleId) ?? false,
+			messageUrl: message.url,
+			attachments,
+		});
 	} catch (error) {
 		console.error("Chat bridge to game failed:", error);
 	}

@@ -1,3 +1,4 @@
+import type { BroadcastAttachment } from "../chat-format.ts";
 import { config } from "../config.ts";
 
 export interface PlayerSession {
@@ -121,6 +122,11 @@ interface TopResponse {
 interface BroadcastRequest {
 	sender: string;
 	content: string;
+	/** Colours the name gold in game. */
+	donator: boolean;
+	/** The Discord message, which the attachment links open. */
+	messageUrl: string;
+	attachments: BroadcastAttachment[];
 }
 
 const CONDUIT_TIMEOUT_MS = 5_000;
@@ -141,14 +147,14 @@ export async function fetchStatus(): Promise<StatusResponse> {
 	return await response.json() as StatusResponse;
 }
 
-export async function sendBroadcast(sender: string, content: string): Promise<void> {
+export async function sendBroadcast(broadcast: BroadcastRequest): Promise<void> {
 	const response = await fetch(`${config.conduitUrl}/broadcast`, {
 		method: "POST",
 		headers: {
 			Authorization: `Bearer ${ensureToken()}`,
 			"Content-Type": "application/json",
 		},
-		body: JSON.stringify({ sender, content } satisfies BroadcastRequest),
+		body: JSON.stringify(broadcast),
 		signal: AbortSignal.timeout(CONDUIT_TIMEOUT_MS),
 	});
 	if (!response.ok) {

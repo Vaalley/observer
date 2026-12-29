@@ -13,6 +13,7 @@ export const config = {
 	conduitToken: Deno.env.get("CONDUIT_TOKEN") ?? "",
 	githubToken: Deno.env.get("GITHUB_TOKEN") ?? "",
 	travelerRoleId: Deno.env.get("DISCORD_TRAVELER_ROLE_ID") ?? "",
+	donatorRoleId: Deno.env.get("DISCORD_DONATOR_ROLE_ID") ?? "",
 	inviteChannelId: Deno.env.get("DISCORD_INVITE_CHANNEL_ID") ?? "",
 	linksFile: Deno.env.get("LINKS_FILE") ?? "data/links.json",
 } as const;
