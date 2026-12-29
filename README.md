@@ -40,6 +40,32 @@ The `applications.commands` scope is required, otherwise registering commands fa
 `403 Missing Access`. The `Send Messages` and `View Channel` permissions are needed for the chat
 bridge; you can use `permissions=0` if you only need the slash commands.
 
+## /discord invites
+
+Players run `/discord` in game. Observer polls Conduit for those requests, makes a single-use invite
+that expires after 10 minutes (the same one again if they ask before then), and Conduit shows it to
+the player. Someone joining through it gets the Traveler role and their Minecraft username as
+nickname. Observer refuses a player who already has a linked account, or whose name someone in the
+server already goes by.
+
+Set `DISCORD_TRAVELER_ROLE_ID` (and, optionally, `DISCORD_INVITE_CHANNEL_ID`) in `.env`. In the
+Developer Portal, switch on the **Server Members Intent** (Bot > Privileged Gateway Intents). The
+bot needs the Create Invite, Manage Server, Manage Roles and Manage Nicknames permissions, and its
+role must sit above Traveler; Discord does not let it rename the server owner or anyone above it.
+The invite link in the section above only asks for Send Messages and View Channel, so re-invite the
+bot with `permissions=402656289` (or grant them in Server Settings > Roles).
+
+Links live in `data/links.json`, a private local file (gitignored, mounted into Docker as `./data`).
+To seed it with people who are already in the server, put one `<discord id> <uuid> <username>` per
+line in a file and run:
+
+```sh
+deno task import-links data/existing-members.tsv
+```
+
+Once a month Observer compares every linked player's username with Conduit's and updates their
+Discord nickname when it has changed (unless they have picked a nickname of their own since).
+
 ## Register slash commands
 
 Run once, and again whenever commands change:

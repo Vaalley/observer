@@ -24,6 +24,9 @@ See the top travelers by distance, biomes, embassies, stamps or blocks mined.
 **Postcards -> \`/postcard\` (in-game) / \`/postcards setup\`**
 Type \`/postcard [caption]\` in-game to send a postcard from where you stand; it lands in the postcards channel. Admins pick the channel with \`/postcards setup\`.
 
+**Discord invite -> \`/discord\` (in-game)**
+Type \`/discord\` in-game to get your own invite link to this server. It works once and expires after 10 minutes. Joining through it gives you the Traveler role and sets your nickname to your Minecraft name.
+
 **Feedback -> \`/feedback\`**
 Report a bug, request a feature, or share other feedback. Fill out a short form and it's filed straight to the developers, no need to leave Discord.
 

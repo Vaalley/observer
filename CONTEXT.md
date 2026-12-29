@@ -20,6 +20,11 @@ so only one ever exists. _Avoid_: announcement, changelog
 directly into a GitHub issue on `Vaalley/conduit` labelled by its feedback type
 (bug/enhancement/question).
 
+**Discord Link**: The record of which Discord account is which Minecraft player, kept in a local
+file (`data/links.json`) and never served. Made when someone joins through the single-use invite
+that `/discord` in game asked Observer for, or seeded with `deno task import-links`. Once a month
+Observer asks Conduit for each linked player's current username and renames them in Discord.
+
 **TPS Health Band**: The Healthy / Laggy / Struggling label and matching color `/status` derives
 from a TPS reading (`tpsHealth()` in `src/status.ts`). Healthy ≥ 19 TPS, Laggy 15–19, Struggling
 below 15.

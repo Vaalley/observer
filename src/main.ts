@@ -6,6 +6,11 @@ import { startLiveStatus } from "./live-status.ts";
 import { startPassportEvents } from "./passport/events.ts";
 import { handleSurveyButton, handleSurveyMessage, startSurveyReminders } from "./survey.ts";
 import { FEEDBACK_MODAL_ID, handleFeedbackSubmit } from "./feedback.ts";
+import { startDiscordLink } from "./discord-link/discord-link.ts";
+import { startNameChecks } from "./discord-link/names.ts";
+import { LinkStore } from "./discord-link/store.ts";
+
+const linkStore = await LinkStore.load(config.linksFile);
 
 const client = new Client({
 	intents: [
@@ -13,6 +18,9 @@ const client = new Client({
 		GatewayIntentBits.GuildMessages,
 		GatewayIntentBits.DirectMessages,
 		GatewayIntentBits.MessageContent,
+		// The invite flow sees who joins (privileged intent) and which invites were used.
+		GatewayIntentBits.GuildMembers,
+		GatewayIntentBits.GuildInvites,
 	],
 	partials: [Partials.Channel, Partials.Message],
 	// Game chat is relayed verbatim, so nothing the bot sends may ping anyone by default.
@@ -25,6 +33,8 @@ client.once(Events.ClientReady, (ready) => {
 	startSurveyReminders(client);
 	startLiveStatus(client);
 	startPassportEvents(client);
+	startDiscordLink(client, linkStore);
+	startNameChecks(client, linkStore);
 });
 
 client.on(Events.MessageCreate, async (message) => {

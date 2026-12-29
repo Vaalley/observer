@@ -10,6 +10,8 @@ COPY --chown=app:app deno.json deno.lock ./
 COPY --chown=app:app src ./src
 COPY --chown=app:app scripts ./scripts
 
+RUN mkdir -p /app/data && chown app:app /app/data
+
 USER app
 RUN deno cache src/main.ts scripts/deploy-commands.ts
 

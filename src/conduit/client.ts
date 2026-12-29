@@ -210,3 +210,66 @@ export async function fetchEvents(
 	}
 	return await response.json() as { events: PassportEvent[]; now: number };
 }
+
+/** A player who ran `/discord` and is waiting for an invite link. */
+export interface DiscordRequest {
+	uuid: string;
+	name: string;
+}
+
+/** What Observer tells Conduit about a waiting request. */
+export type DiscordAnswer =
+	| { status: "invite"; url: string; expiresAt: number }
+	| { status: "refused"; reason: string };
+
+/** The players waiting for an invite; Conduit hands each one out only once. */
+export async function fetchDiscordRequests(): Promise<DiscordRequest[]> {
+	const response = await fetch(`${config.conduitUrl}/discord/requests`, {
+		headers: { Authorization: `Bearer ${ensureToken()}` },
+		signal: AbortSignal.timeout(CONDUIT_TIMEOUT_MS),
+	});
+	if (!response.ok) {
+		throw new Error(`Conduit returned ${response.status}`);
+	}
+	return (await response.json() as { requests: DiscordRequest[] }).requests;
+}
+
+/** Answers a waiting request. False when Conduit no longer has it (the player left or it timed out). */
+export async function answerDiscordRequest(
+	uuid: string,
+	answer: DiscordAnswer,
+): Promise<boolean> {
+	const response = await fetch(`${config.conduitUrl}/discord/respond`, {
+		method: "POST",
+		headers: {
+			Authorization: `Bearer ${ensureToken()}`,
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify({ uuid, ...answer }),
+		signal: AbortSignal.timeout(CONDUIT_TIMEOUT_MS),
+	});
+	if (response.status === 404) return false;
+	if (!response.ok) {
+		throw new Error(`Conduit returned ${response.status}`);
+	}
+	return true;
+}
+
+const NAME_LOOKUP_BATCH = 50;
+
+/** The current username of each uuid; uuids Conduit has never seen are missing from the result. */
+export async function fetchNames(uuids: string[]): Promise<Record<string, string>> {
+	const names: Record<string, string> = {};
+	for (let i = 0; i < uuids.length; i += NAME_LOOKUP_BATCH) {
+		const batch = uuids.slice(i, i + NAME_LOOKUP_BATCH);
+		const response = await fetch(`${config.conduitUrl}/names?uuids=${batch.join(",")}`, {
+			headers: { Authorization: `Bearer ${ensureToken()}` },
+			signal: AbortSignal.timeout(CONDUIT_TIMEOUT_MS),
+		});
+		if (!response.ok) {
+			throw new Error(`Conduit returned ${response.status}`);
+		}
+		Object.assign(names, (await response.json() as { names: Record<string, string> }).names);
+	}
+	return names;
+}
