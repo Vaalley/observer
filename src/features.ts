@@ -8,6 +8,7 @@ Observer is the Discord bot for the MCTraveler discord server. Here's everything
 
 **Two-way live chat bridge**
 Messages sent in the #broadcast channel are relayed into the game, and player chat is mirrored back here.
+Files you attach show up in game as links back to your message.
 
 **Server status -> \`/status\`**
 See who's online, a color-coded performance indicator.
