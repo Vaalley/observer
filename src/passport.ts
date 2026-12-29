@@ -62,16 +62,28 @@ export function biomeColor(biome: string, dimension: string): number {
 	return Colors.Green;
 }
 
+/**
+ * "12 March 2026". A backfilled date is only known to the month ("August 2018") or the year
+ * ("2011"). Those are stored as exactly noon UTC on the 1st, which a recorded join practically
+ * never is.
+ */
+function formatFirstJoin(millis: number, yearOnly = false): string {
+	const date = new Date(millis);
+	const monthOnly = date.getUTCDate() === 1 && millis % 86_400_000 === 43_200_000;
+	return date.toLocaleDateString("en-GB", {
+		day: yearOnly || monthOnly ? undefined : "numeric",
+		month: yearOnly ? undefined : "long",
+		year: "numeric",
+		timeZone: "UTC",
+	});
+}
+
 export function buildPassportEmbed(
 	passport: PassportResponse,
 	now = Date.now(),
 ): EmbedBuilder {
 	const regions = passport.regions;
-	const firstJoin = new Date(passport.firstJoin).toLocaleDateString("en-US", {
-		month: passport.firstJoinYearOnly ? undefined : "short",
-		year: "numeric",
-		timeZone: "UTC",
-	});
+	const firstJoin = formatFirstJoin(passport.firstJoin, passport.firstJoinYearOnly);
 	return new EmbedBuilder()
 		.setTitle(`🛂 Passport — ${escapeMarkdown(passport.name)}`)
 		.setColor(passportColor(passport.dimensions))
